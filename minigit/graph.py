@@ -31,7 +31,9 @@ def topological_order(commits):
     def sort_key(h):
         return (commits[h].timestamp, h)
 
-    ready = merge_sort([h for h, deg in in_degree.items() if deg == 0], key=sort_key)
+    ready = merge_sort(
+        [h for h, deg in in_degree.items() if deg == 0], key=sort_key
+    )
     order = []
     while ready:
         current = ready.pop(0)

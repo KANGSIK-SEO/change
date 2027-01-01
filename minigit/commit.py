@@ -9,7 +9,9 @@ parents가 간선(edge) 정보를 담으며, 커밋은 0개 이상의 부모를 
 class Commit:
     """하나의 커밋. hash, message, author, timestamp, parents를 최소 필드로 가진다."""
 
-    def __init__(self, commit_hash, message, author, timestamp, parents, branch):
+    def __init__(
+        self, commit_hash, message, author, timestamp, parents, branch
+    ):
         self.hash = commit_hash
         self.message = message
         self.author = author

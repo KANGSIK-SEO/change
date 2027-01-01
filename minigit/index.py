@@ -23,7 +23,9 @@ class InvertedIndex:
         """커밋 생성 시 호출되어 keyword/author 색인을 갱신한다."""
         for token in self.tokenize(commit.message):
             self._keyword_index.setdefault(token, set()).add(commit.hash)
-        self._author_index.setdefault(commit.author.lower(), set()).add(commit.hash)
+        self._author_index.setdefault(commit.author.lower(), set()).add(
+            commit.hash
+        )
 
     def search_by_keyword(self, keyword):
         """keyword의 모든 토큰을 포함하는(AND) 커밋 해시 집합을 반환한다."""

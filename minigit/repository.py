@@ -40,7 +40,9 @@ class Repository:
         """세션 내에서 유일한 6자리 해시를 생성한다(sha1 기반, 충돌 시 salt 증가)."""
         salt = 0
         while True:
-            raw = f"{message}|{author}|{timestamp.isoformat()}|{salt}".encode("utf-8")
+            raw = f"{message}|{author}|{timestamp.isoformat()}|{salt}".encode(
+                "utf-8"
+            )
             candidate = hashlib.sha1(raw).hexdigest()[:6]
             if candidate not in self.commits:
                 return candidate
@@ -48,8 +50,17 @@ class Repository:
 
     def _create_commit(self, message, parents):
         timestamp = datetime.now()
-        commit_hash = self._generate_unique_hash(message, self.current_user, timestamp)
-        commit_obj = Commit(commit_hash, message, self.current_user, timestamp, parents, self.current_branch)
+        commit_hash = self._generate_unique_hash(
+            message, self.current_user, timestamp
+        )
+        commit_obj = Commit(
+            commit_hash,
+            message,
+            self.current_user,
+            timestamp,
+            parents,
+            self.current_branch,
+        )
         self.commits[commit_hash] = commit_obj
         self.branches[self.current_branch] = commit_hash
         self.index.add_commit(commit_obj)
@@ -92,7 +103,9 @@ class Repository:
         if sort_by == "date":
             return merge_sort(ordered, key=lambda c: (c.timestamp, c.hash))
         if sort_by == "author":
-            return merge_sort(ordered, key=lambda c: (c.author.lower(), c.timestamp))
+            return merge_sort(
+                ordered, key=lambda c: (c.author.lower(), c.timestamp)
+            )
         raise MiniGitError("Invalid args")
 
     def path(self, hash1, hash2):

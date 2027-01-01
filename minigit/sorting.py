@@ -15,7 +15,10 @@ import time
 
 
 def merge_sort(items, key=lambda x: x):
-    """key(item) 기준 오름차순 병합 정렬. 새 리스트를 반환하며 입력은 변경하지 않는다."""
+    """key(item) 기준 오름차순 병합 정렬.
+
+    새 리스트를 반환하며 입력은 변경하지 않는다.
+    """
     n = len(items)
     if n <= 1:
         return list(items)
@@ -26,6 +29,7 @@ def merge_sort(items, key=lambda x: x):
 
 
 def _merge(left, right, key):
+    """정렬된 두 리스트를 하나의 정렬된 리스트로 합친다."""
     merged = []
     i = j = 0
     while i < len(left) and j < len(right):
@@ -48,6 +52,7 @@ def quick_sort(items, key=lambda x: x):
 
 
 def _quick_sort(items, low, high, key):
+    """items[low:high + 1] 구간을 제자리에서 정렬한다."""
     if low >= high:
         return
     pivot = key(items[(low + high) // 2])
@@ -66,9 +71,9 @@ def _quick_sort(items, low, high, key):
 
 
 def benchmark_sorts(sizes=(100, 1000, 5000, 20000)):
-    """입력 크기별로 merge_sort와 quick_sort의 실행 시간을 비교한다 (보너스 과제).
+    """입력 크기별로 merge_sort와 quick_sort의 실행 시간을 비교한다.
 
-    반환값: [(size, merge_sort_seconds, quick_sort_seconds), ...]
+    보너스 과제. 반환값: [(size, merge_sort_seconds, quick_sort_seconds), ...]
     """
     results = []
     for size in sizes:

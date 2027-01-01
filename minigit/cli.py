@@ -14,8 +14,11 @@ from .sorting import benchmark_sorts
 PROMPT = "mini-git> "
 
 
-class InvalidArgs(MiniGitError):
+class InvalidArgsError(MiniGitError):
+    """인자의 개수나 값이 잘못됐을 때 내는 에러."""
+
     def __init__(self):
+        """메시지를 'Invalid args'로 고정한다."""
         super().__init__("Invalid args")
 
 
@@ -37,11 +40,13 @@ def parse_line(line):
 
 
 def _require_positional(positional, count):
+    """위치 인자 개수가 count와 다르면 InvalidArgsError를 낸다."""
     if len(positional) != count:
-        raise InvalidArgs()
+        raise InvalidArgsError()
 
 
 def format_commit_line(commit):
+    """커밋 정보 한 줄과 메시지 한 줄로 이루어진 문자열을 만든다."""
     return (
         f"commit {commit.hash} ({commit.author}, {commit.format_timestamp()}) "
         f"[{commit.branch}]\n{commit.message}"
@@ -49,11 +54,13 @@ def format_commit_line(commit):
 
 
 def print_commits(commits):
+    """커밋들을 순서대로 출력한다."""
     for commit in commits:
         print(format_commit_line(commit))
 
 
 def cmd_init(repo, positional, options):
+    """INIT <user>: 저장소를 초기화한다."""
     _require_positional(positional, 1)
     repo.init(positional[0])
     print("Initialized repository.")
@@ -62,33 +69,38 @@ def cmd_init(repo, positional, options):
 
 
 def cmd_branch(repo, positional, options):
+    """BRANCH <name>: 새 브랜치를 만든다."""
     _require_positional(positional, 1)
     repo.create_branch(positional[0])
     print(f"Created branch: {positional[0]}")
 
 
 def cmd_switch(repo, positional, options):
+    """SWITCH <name>: 현재 브랜치를 바꾼다."""
     _require_positional(positional, 1)
     repo.switch_branch(positional[0])
     print(f"Switched to branch: {positional[0]}")
 
 
 def cmd_commit(repo, positional, options):
+    """COMMIT <message>: 현재 브랜치에 커밋을 만든다."""
     _require_positional(positional, 1)
     commit = repo.commit(positional[0])
     print(f"[{repo.current_branch} {commit.hash}] {commit.message}")
 
 
 def cmd_log(repo, positional, options):
+    """LOG: 전체 커밋을 위상 정렬 순서나 --sort-by 기준으로 출력한다."""
     _require_positional(positional, 0)
     sort_by = options.get("sort-by")
     if sort_by is not None and sort_by not in ("date", "author"):
-        raise InvalidArgs()
+        raise InvalidArgsError()
     commits = repo.log(sort_by=sort_by)
     print_commits(commits)
 
 
 def cmd_path(repo, positional, options):
+    """PATH <hash1> <hash2>: 두 커밋 사이의 최단 경로를 출력한다."""
     _require_positional(positional, 2)
     path = repo.path(positional[0], positional[1])
     if path is None:
@@ -98,6 +110,7 @@ def cmd_path(repo, positional, options):
 
 
 def cmd_ancestors(repo, positional, options):
+    """ANCESTORS <hash>: 커밋의 모든 조상을 출력한다."""
     _require_positional(positional, 1)
     ancestors = repo.ancestors(positional[0])
     if not ancestors:
@@ -109,6 +122,7 @@ def cmd_ancestors(repo, positional, options):
 
 
 def cmd_search(repo, positional, options):
+    """SEARCH: 키워드나 --author로 커밋을 찾아 출력한다."""
     author = options.get("author")
     if author is not None:
         _require_positional(positional, 0)
@@ -123,6 +137,7 @@ def cmd_search(repo, positional, options):
 
 
 def cmd_diff(repo, positional, options):
+    """DIFF <file1> <file2>: 두 파일을 줄 단위로 비교해 출력한다."""
     _require_positional(positional, 2)
     try:
         changes = diff_files(positional[0], positional[1])
@@ -133,12 +148,14 @@ def cmd_diff(repo, positional, options):
 
 
 def cmd_merge(repo, positional, options):
+    """MERGE <branch>: 지정 브랜치를 현재 브랜치에 합치는 커밋을 만든다."""
     _require_positional(positional, 1)
     commit = repo.merge_branch(positional[0])
     print(f"[{repo.current_branch} {commit.hash}] {commit.message}")
 
 
 def cmd_benchmark(repo, positional, options):
+    """BENCHMARK: 두 정렬의 실행 시간을 크기별로 출력한다."""
     _require_positional(positional, 0)
     print(f"{'size':>8} | {'merge_sort(s)':>14} | {'quick_sort(s)':>14}")
     for size, merge_time, quick_time in benchmark_sorts():
@@ -146,9 +163,12 @@ def cmd_benchmark(repo, positional, options):
 
 
 def cmd_help(repo, positional, options):
+    """HELP: 명령어 목록을 출력한다."""
     print(
-        "Commands: INIT <user>, BRANCH <name>, SWITCH <name>, COMMIT <message>,\n"
-        "LOG [--sort-by=date|author], PATH <hash1> <hash2>, ANCESTORS <hash>,\n"
+        "Commands: INIT <user>, BRANCH <name>, SWITCH <name>, "
+        "COMMIT <message>,\n"
+        "LOG [--sort-by=date|author], PATH <hash1> <hash2>, "
+        "ANCESTORS <hash>,\n"
         "SEARCH <keyword> | SEARCH --author=<name>,\n"
         "DIFF <file1> <file2>, MERGE <branch>, BENCHMARK, EXIT/QUIT"
     )

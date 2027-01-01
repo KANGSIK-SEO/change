@@ -22,6 +22,7 @@ class Repository:
     """
 
     def __init__(self):
+        """아직 초기화되지 않은 빈 저장소를 만든다."""
         self.commits = {}
         self.branches = {}
         self.current_branch = None
@@ -33,11 +34,15 @@ class Repository:
     # 내부 유틸리티
     # ------------------------------------------------------------------
     def _require_init(self):
+        """INIT 전에 호출되면 에러를 낸다."""
         if not self.initialized:
             raise MiniGitError("Repository not initialized. Run INIT first.")
 
     def _generate_unique_hash(self, message, author, timestamp):
-        """세션 내에서 유일한 6자리 해시를 생성한다(sha1 기반, 충돌 시 salt 증가)."""
+        """세션 내에서 유일한 6자리 해시를 생성한다.
+
+        sha1 기반이며, 충돌하면 salt를 늘려 다시 만든다.
+        """
         salt = 0
         while True:
             raw = f"{message}|{author}|{timestamp.isoformat()}|{salt}".encode(
@@ -49,6 +54,7 @@ class Repository:
             salt += 1
 
     def _create_commit(self, message, parents):
+        """커밋을 만들어 저장하고 브랜치와 색인을 갱신한다."""
         timestamp = datetime.now()
         commit_hash = self._generate_unique_hash(
             message, self.current_user, timestamp
@@ -70,6 +76,7 @@ class Repository:
     # 명령어 구현
     # ------------------------------------------------------------------
     def init(self, user_name):
+        """저장소를 비우고 main 브랜치와 사용자를 설정한다."""
         self.commits = {}
         self.branches = {"main": None}
         self.current_branch = "main"
@@ -78,24 +85,31 @@ class Repository:
         self.initialized = True
 
     def create_branch(self, name):
+        """현재 브랜치와 같은 커밋을 가리키는 새 브랜치를 만든다."""
         self._require_init()
         if name in self.branches:
             raise MiniGitError(f"Branch already exists: {name}")
         self.branches[name] = self.branches[self.current_branch]
 
     def switch_branch(self, name):
+        """현재 브랜치를 바꾼다."""
         self._require_init()
         if name not in self.branches:
             raise MiniGitError(f"Unknown branch: {name}")
         self.current_branch = name
 
     def commit(self, message):
+        """현재 브랜치의 마지막 커밋을 부모로 새 커밋을 만든다."""
         self._require_init()
         parent = self.branches[self.current_branch]
         parents = [parent] if parent else []
         return self._create_commit(message, parents)
 
     def log(self, sort_by=None):
+        """전체 커밋을 위상 정렬 순서로 반환한다.
+
+        sort_by가 'date'나 'author'이면 그 기준으로 정렬한다.
+        """
         self._require_init()
         ordered = [self.commits[h] for h in topological_order(self.commits)]
         if sort_by is None:
@@ -109,6 +123,7 @@ class Repository:
         raise MiniGitError("Invalid args")
 
     def path(self, hash1, hash2):
+        """두 커밋 사이의 최단 경로를 해시 리스트로 반환한다."""
         self._require_init()
         if hash1 not in self.commits:
             raise MiniGitError(f"Unknown commit: {hash1}")
@@ -117,6 +132,7 @@ class Repository:
         return shortest_path(self.commits, hash1, hash2)
 
     def ancestors(self, commit_hash):
+        """커밋의 모든 조상을 시간순으로 반환한다."""
         self._require_init()
         if commit_hash not in self.commits:
             raise MiniGitError(f"Unknown commit: {commit_hash}")
@@ -125,16 +141,19 @@ class Repository:
         return merge_sort(commits_list, key=lambda c: (c.timestamp, c.hash))
 
     def search_keyword(self, keyword):
+        """메시지에 키워드가 있는 커밋을 시간순으로 반환한다."""
         self._require_init()
         hashes = self.index.search_by_keyword(keyword)
         return self._hashes_to_sorted_commits(hashes)
 
     def search_author(self, author):
+        """해당 작성자의 커밋을 시간순으로 반환한다."""
         self._require_init()
         hashes = self.index.search_by_author(author)
         return self._hashes_to_sorted_commits(hashes)
 
     def _hashes_to_sorted_commits(self, hashes):
+        """해시 집합을 (시각, 해시) 순으로 정렬된 커밋 리스트로 바꾼다."""
         commits_list = [self.commits[h] for h in hashes]
         return merge_sort(commits_list, key=lambda c: (c.timestamp, c.hash))
 
@@ -142,6 +161,7 @@ class Repository:
     # 보너스: merge
     # ------------------------------------------------------------------
     def merge_branch(self, branch_name):
+        """두 브랜치의 마지막 커밋을 부모로 하는 머지 커밋을 만든다."""
         self._require_init()
         if branch_name not in self.branches:
             raise MiniGitError(f"Unknown branch: {branch_name}")

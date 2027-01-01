@@ -49,7 +49,10 @@ def topological_order(commits):
 
 
 def find_ancestors(commits, commit_hash):
-    """commit_hash에서 부모 간선을 따라 도달 가능한 모든 조상 해시 집합을 BFS로 구한다."""
+    """모든 조상 커밋의 해시 집합을 BFS로 구한다.
+
+    commit_hash에서 부모 간선을 따라 도달 가능한 커밋이 조상이다.
+    """
     visited = set()
     queue = [commit_hash]
     head = 0
@@ -64,6 +67,7 @@ def find_ancestors(commits, commit_hash):
 
 
 def _build_undirected_adjacency(commits):
+    """부모-자식 간선을 양방향으로 담은 인접 집합을 만든다."""
     adjacency = {h: set() for h in commits}
     for h, c in commits.items():
         for parent in c.parents:
@@ -74,6 +78,7 @@ def _build_undirected_adjacency(commits):
 
 
 def _bfs_distances(adjacency, source):
+    """source에서 각 노드까지의 최단 거리를 BFS로 구한다."""
     distance = {source: 0}
     queue = [source]
     head = 0
@@ -112,9 +117,9 @@ def shortest_path(commits, start, end):
     while current != end:
         best_next = None
         for neighbor in adjacency[current]:
-            if distance_to_end.get(neighbor) == remaining - 1:
-                if best_next is None or neighbor < best_next:
-                    best_next = neighbor
+            is_closer = distance_to_end.get(neighbor) == remaining - 1
+            if is_closer and (best_next is None or neighbor < best_next):
+                best_next = neighbor
         path.append(best_next)
         current = best_next
         remaining -= 1

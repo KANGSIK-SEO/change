@@ -8,9 +8,13 @@
 
 
 class InvertedIndex:
-    """keyword -> {commit_hash, ...} 와 author -> {commit_hash, ...} 두 종류의 색인."""
+    """키워드 색인과 작성자 색인을 함께 관리한다.
+
+    keyword -> {commit_hash, ...} 와 author -> {commit_hash, ...} 두 종류이다.
+    """
 
     def __init__(self):
+        """빈 색인 두 개를 만든다."""
         self._keyword_index = {}
         self._author_index = {}
 
